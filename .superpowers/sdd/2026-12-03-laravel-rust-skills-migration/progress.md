@@ -24,3 +24,9 @@ Final: Ruling: reviewer could not judge final progress entries before they exist
 Final: Ruling: retain this plan workspace because no Git history exists to preserve rulings and verification evidence — cost if wrong: ignored local review artifacts remain longer than the standard execution workflow expects.
 Final review: fresh reviewer (`gpt-6.2-astra`, xhigh); no Critical findings; two Important findings fixed in one RED→GREEN pass; two Minor findings deferred.
 Task 5: complete (no Git metadata; tests: manual validator 13 migrated/20 referenced → pass; installed API docs review → pass; `npm run types:check` → pass; `npm run check` → pre-existing `compose.yaml` formatting failure recorded)
+Follow-up: Git metadata is now available and the user explicitly authorized continuing directly on `main`; no commit or push was requested.
+Follow-up: soft-delete tenancy qualification assertion RED→GREEN; cross-tenant isolation testing now applies only to tenant-scoped resources.
+Follow-up: dynamic reference mutation test RED→GREEN; the validator rejected `validation-and-inpt`, then passed after restoring `validation-and-input` (13 migrated, 20 required, 16 in-text references).
+Follow-up: installed PyYAML 6.0.4 with user approval; official `quick_validate.py` passed all 13 migrated skills in Python UTF-8 mode.
+Follow-up: `compose.yaml` formatted with Vite Plus; `npm run types:check` and repository-wide `npm run check` passed.
+Follow-up: complete; all recorded limitations and deferred minors are closed.

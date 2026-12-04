@@ -25,4 +25,4 @@ Keep ordinary deletion in the resource `destroy` action. Model restore and perma
 
 ## Verification
 
-Following `testing-laravel-rust-apps`, cover default exclusion, trashed/all filters, delete, restore, separately authorized permanent deletion, cross-tenant isolation, uniqueness behavior, relationships, and any audit interaction. Do not apply this convention to append-only logs, pivots, or resources whose retention rules require immediate deletion.
+Following `testing-laravel-rust-apps`, cover default exclusion, trashed/all filters, delete, restore, separately authorized permanent deletion, cross-tenant isolation for tenant-scoped resources, uniqueness behavior, relationships, and any audit interaction. Do not apply this convention to append-only logs, pivots, or resources whose retention rules require immediate deletion.

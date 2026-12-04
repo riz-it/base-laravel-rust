@@ -1,8 +1,8 @@
 import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -16,6 +16,11 @@ export default defineConfig({
         singleQuote: true,
         ignorePatterns: ['**/*.md', 'resources/views/**'],
     },
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+        },
+    },
     plugins: lazyPlugins(() => [
         laravel({
             input: 'resources/js/app.tsx',
@@ -26,7 +31,6 @@ export default defineConfig({
         inertia(),
         react(),
         tailwindcss(),
-        wgslVitePlugin(),
     ]),
     server: {
         host: 'localhost',

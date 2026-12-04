@@ -1,34 +1,154 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel for Rust Starter
 
-## About Laravel
+A full-stack starter for Laravel for Rust with PostgreSQL, Inertia v3, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, and Vite Plus.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+The repository ships with safe defaults: the default seeder creates no accounts, local secrets stay in `.env`, CI verifies both Rust and frontend code, and only the shadcn Button primitive is installed until a feature needs more.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Rust 1.99 or newer
+- Node.js 22.18+, 24.11+, or 26+
+- npm
+- PostgreSQL 17+, or Docker Desktop with Compose
+- Optional: the Laravel CLI for Rust available as `laravel`
 
-## Learning Laravel
+Confirm the optional CLI is the Rust version:
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```shell
+laravel --version
+```
 
-## Code of Conduct
+Its output should start with `Laravel CLI`. Every Laravel CLI command below can instead be run through the application with `cargo run -- <command>`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Initial Setup
 
-## Security Vulnerabilities
+Install frontend dependencies:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```shell
+npm ci
+```
+
+Create `.env` from `.env.example` and generate a local application key:
+
+```shell
+laravel key:generate
+```
+
+Start PostgreSQL:
+
+```shell
+docker compose up -d
+```
+
+Run the database migrations:
+
+```shell
+laravel migrate
+```
+
+The default seeder is intentionally empty. Add explicit, idempotent reference-data seeders as product requirements emerge; create test records inside tests with model factories.
+
+## Development
+
+Start the Rust server, queue worker, and Vite development server together:
+
+```shell
+npm run dev
+```
+
+The application uses `http://localhost:8000` by default. The health endpoint is available at `/up`.
+
+Individual development processes are also available:
+
+```shell
+npm run dev:server
+npm run dev:queue
+npm run dev:vite
+```
+
+Stop the local database with:
+
+```shell
+docker compose down
+```
+
+The named PostgreSQL volume is retained. Use `docker compose down --volumes` only when you intentionally want to delete local database data.
+
+## Verification
+
+Run the same checks used by CI before committing:
+
+```shell
+cargo fmt -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+npm run test:frontend
+npm run types:check
+npm run check
+npm run build
+npm audit --omit=dev
+```
+
+The Rust tests use isolated database copies and require PostgreSQL to be reachable through `DATABASE_URL`.
+
+## Frontend and shadcn/ui
+
+- Inertia pages: `resources/js/pages/`
+- Feature components: `resources/js/components/`
+- Generic shadcn primitives: `resources/js/components/ui/`
+- Shared frontend utilities: `resources/js/lib/`
+- Tailwind and semantic theme tokens: `resources/css/app.css`
+- shadcn CLI configuration: `components.json`
+
+Add only components required by a feature:
+
+```shell
+npx shadcn@latest add card
+```
+
+Generated primitives are repository-owned code. Run the frontend verification commands after adding or updating one.
+
+## Backend Structure
+
+- `src/app.rs` — application configuration, routing, auth, middleware, and migrations
+- `src/routes/` — web, API, and channel routes
+- `src/http/handlers/` — resource-oriented request handlers
+- `src/http/middleware/` — reusable application middleware
+- `src/models/` — models, policies, and factories
+- `src/config/` — typed application configuration
+- `src/events/` and `src/listeners/` — application events and listeners
+- `src/console/` — commands and scheduled work
+- `database/migrations/` — forward-only database migrations
+- `database/seeders/` — explicit reference or development data
+- `tests/` — Rust feature tests and frontend render tests
+
+Before using a Laravel for Rust API, consult the Markdown documentation bundled with the installed `laravel-rust` crate. The project skills under `.agents/skills/` describe the expected workflow and code organization.
+
+## Environment and Security
+
+- Never commit `.env`; only `.env.example` belongs in Git.
+- Generate a unique `APP_KEY` for every environment.
+- Set `APP_DEBUG=false` in production.
+- Replace local log/discard drivers with production services deliberately.
+- Do not add predictable production credentials to seeders.
+- Review `npm audit --omit=dev`, Rust dependencies, and lockfile changes before release.
+
+## Production Boundary
+
+This starter provides application code and CI, not a vendor-specific deployment. A production deployment must provide:
+
+- PostgreSQL and any enabled Redis/SQS services
+- environment secrets and a unique `APP_KEY`
+- a release Rust build (`cargo build --release`)
+- the release binary deployed together with `public/`, `resources/views/`, and a writable `storage/` directory
+- the process started from that deployment directory, or `APP_BASE_PATH` set to it
+- `./laravel-rust-app migrate --force` run once per deployment, not concurrently on every replica
+- frontend assets built with `npm run build` and shipped under `public/`
+- managed server and queue-worker processes
+- TLS, backups, logging, monitoring, and rollback procedures
+
+Add a Dockerfile or platform manifest only after choosing the target hosting environment.
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is available under the [MIT License](LICENSE.md).

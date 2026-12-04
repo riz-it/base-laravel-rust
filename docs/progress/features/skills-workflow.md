@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and reviewed on 2026-12-03.
+Implemented, reviewed, and follow-ups closed on 2026-12-03.
 
 ## Scope
 
@@ -28,10 +28,11 @@ Implemented and reviewed on 2026-12-03.
 
 ## Verification
 
-- Manual UTF-8/frontmatter/trigger/forbidden-assumption/reference validator: passed for 13 migrated skills and 20 referenced skills.
+- Manual UTF-8/frontmatter/trigger/forbidden-assumption/reference validator: passed for 13 migrated skills, 20 required skills, and 16 references extracted from skill text.
+- Official Codex `quick_validate.py`: all 13 migrated skills passed in Python UTF-8 mode after installing PyYAML 6.0.4.
 - Exact Rust API claims checked against installed `laravel-rust 0.1.4` documentation: `Valid<T>`, `Query<T>`, `Sometimes<T>`, `Sometimes<Option<T>>`, `laravel::Result`, resource handler names, and forward-only migrations were supported.
 - `npm run types:check`: passed.
-- `npm run check`: failed only because existing `compose.yaml` formatting does not satisfy Vite Plus; this file was not changed by the migration and the same failure existed at baseline.
+- `npm run check`: passed after applying the repository formatter to `compose.yaml`.
 - Fresh whole-set review: no Critical findings; two Important findings were fixed and the validator returned green afterward.
 
 ## References
@@ -43,12 +44,9 @@ Implemented and reviewed on 2026-12-03.
 
 ## Known Limitations and Follow-ups
 
-- The workspace has no Git metadata, so branch, commit, diff-range, and Git-backed rollback checks were unavailable.
-- The bundled skill validator could not start because its Python environment lacks `PyYAML`; dependencies were not installed because the migration plan forbids it. A workspace-local read-only validator covered frontmatter, names, descriptions, UTF-8/BOM, forbidden assumptions, and the required reference set.
-- Existing `compose.yaml` formatting keeps `npm run check` red; address it separately if desired.
-- Deferred minor: the workspace-local validator checks a declared reference set rather than extracting every in-text skill reference automatically.
-- Deferred minor: `laravel-soft-deletes` lists cross-tenant isolation testing without qualifying it to tenant-scoped resources; the current application has no tenancy model.
+None.
 
 ## Changelog
 
 - 2026-12-03 — Migrated twelve compatibility skills, added the mandatory project workflow, validated the skill graph, and completed fresh review fixes.
+- 2026-12-03 — Closed the remaining validator, tenancy wording, official validation, and repository-formatting follow-ups.

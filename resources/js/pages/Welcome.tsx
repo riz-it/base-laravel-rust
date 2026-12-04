@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import laravel from '../../images/laravel.svg';
-import sky from '../../images/sky.webp';
 
 interface Props {
     laravelVersion: string;
@@ -11,63 +11,30 @@ const docs = 'https://laravel.com/rust/docs';
 
 export default function Welcome({ laravelVersion }: Props) {
     return (
-        <>
-            <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
-                <Terrain />
+        <div className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+            <main className="flex max-w-xl flex-col items-center gap-6 text-center">
+                <img src={laravel} alt="Laravel" className="h-12 w-auto" />
 
-                <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
-                    <img
-                        src={laravel}
-                        alt="Laravel"
-                        title={`Laravel for Rust v${laravelVersion}`}
-                        className="h-6 w-auto opacity-65"
-                    />
+                <div className="flex flex-col gap-3">
+                    <p className="text-sm font-medium text-muted-foreground">Laravel for Rust v{laravelVersion}</p>
+                    <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Laravel for Rust Starter</h1>
+                    <p className="text-pretty text-base leading-7 text-muted-foreground">
+                        Inertia, React, TypeScript, Tailwind CSS, and shadcn/ui are configured and ready for your next
+                        feature.
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-3">
                     <a
                         href={docs}
                         target="_blank"
-                        className="font-medium text-zinc-450 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
+                        rel="noreferrer"
+                        className={cn(buttonVariants({ variant: 'default', size: 'lg' }))}
                     >
                         Documentation
                     </a>
-                </footer>
-            </div>
-        </>
-    );
-}
-
-/** Draws the WebGPU terrain, keeping the sky image for browsers without WebGPU. */
-function Terrain() {
-    const canvas = useRef<HTMLCanvasElement>(null);
-    const [rendering, setRendering] = useState(false);
-
-    useEffect(() => {
-        let stop: (() => void) | undefined;
-        let cancelled = false;
-
-        import('../welcome/terrain')
-            .then(({ renderTerrain }) => renderTerrain(canvas.current!))
-            .then((dispose) => {
-                if (cancelled) return dispose();
-                stop = dispose;
-                setRendering(true);
-            })
-            .catch(() => undefined);
-
-        return () => {
-            cancelled = true;
-            stop?.();
-        };
-    }, []);
-
-    return (
-        <>
-            {!rendering && (
-                <div
-                    className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
-                    style={{ backgroundImage: `url(${sky})` }}
-                />
-            )}
-            <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
-        </>
+                </div>
+            </main>
+        </div>
     );
 }

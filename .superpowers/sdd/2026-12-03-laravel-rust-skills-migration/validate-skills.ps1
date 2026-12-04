@@ -40,9 +40,13 @@ $requiredSkills = @(
 )
 
 $errors = [System.Collections.Generic.List[string]]::new()
+$inTextReferences = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
 $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
 $forbidden = '(?i)php artisan|```php|Spatie|Eloquent|app/Http|routes/web\.php|OfficeLayout|SiteLayout|AppContent'
 $uppercasePaths = 'resources/js/(Pages|Components|Layouts)'
+$referenceToken = [regex]'`(?<name>[a-z0-9]+(?:-[a-z0-9]+)+)`'
+$referenceCue = '(?i)\b(load|use|through|follow|coordinate)\b'
+$referenceBullet = '^\s*-\s+`[a-z0-9]+(?:-[a-z0-9]+)+`\s+for\b'
 
 foreach ($skill in $migrated) {
     $path = Join-Path '.agents/skills' "$skill/SKILL.md"
@@ -97,11 +101,25 @@ foreach ($skill in $migrated) {
     if ($text.Contains([char]0xFEFF) -or $text.Contains('â') -or $text.Contains('ï»¿')) {
         $errors.Add("BOM or mojibake text: $path")
     }
+
+    foreach ($line in ($text -split "\r?\n")) {
+        if ($line -match $referenceCue -or $line -match $referenceBullet) {
+            foreach ($match in $referenceToken.Matches($line)) {
+                $null = $inTextReferences.Add($match.Groups['name'].Value)
+            }
+        }
+    }
 }
 
 foreach ($skill in $requiredSkills) {
     if (-not (Test-Path -LiteralPath ".agents/skills/$skill/SKILL.md")) {
         $errors.Add("Missing referenced skill: $skill")
+    }
+}
+
+foreach ($skill in $inTextReferences) {
+    if (-not (Test-Path -LiteralPath ".agents/skills/$skill/SKILL.md")) {
+        $errors.Add("Missing in-text skill reference: $skill")
     }
 }
 
@@ -114,6 +132,9 @@ $softDeleteSkill = Get-Content -Raw -LiteralPath '.agents/skills/laravel-soft-de
 if ($softDeleteSkill -notmatch 'Cargo\.toml') {
     $errors.Add('Soft-delete skill must inspect installed dependencies in Cargo.toml')
 }
+if ($softDeleteSkill -notmatch 'tenant-scoped resources') {
+    $errors.Add('Soft-delete cross-tenant verification must be conditional on tenant-scoped resources')
+}
 
 $themeSkill = Get-Content -Raw -LiteralPath '.agents/skills/theming-dynamic-color/SKILL.md'
 if ($themeSkill -notmatch 'Cargo\.toml' -or $themeSkill -notmatch 'package\.json') {
@@ -125,4 +146,4 @@ if ($errors.Count -gt 0) {
     exit 1
 }
 
-Write-Output "Validated $($migrated.Count) migrated skills and $($requiredSkills.Count) referenced skills."
+Write-Output "Validated $($migrated.Count) migrated skills, $($requiredSkills.Count) required skills, and $($inTextReferences.Count) in-text skill references."
